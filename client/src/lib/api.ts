@@ -2,7 +2,7 @@
 // FULL UPDATED api.ts — MATCHED WITH YOUR BACKEND
 // ------------------------------------------------------------
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = "http://127.0.0.1:9000";
 
 // Utility function to convert snake_case to camelCase
 function toCamelCase(str: string): string {

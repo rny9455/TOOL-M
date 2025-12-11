@@ -68,7 +68,8 @@ export function SiteDeviceGrid({ devices, search = "", onSearchChange }: SiteDev
               <th className="px-4 py-2 text-left font-medium text-muted-foreground">LLDP Hostname</th>
               <th className="px-4 py-2 text-left font-medium text-muted-foreground">IP Address</th>
               <th className="px-4 py-2 text-left font-medium text-muted-foreground">Site</th>
-              <th className="px-4 py-2 text-left font-medium text-muted-foreground">Status</th>
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Last Seen</th>
+                  <th className="px-4 py-2 text-left font-medium text-muted-foreground">Status</th>
             </tr>
           </thead>
           <tbody>
@@ -82,6 +83,7 @@ export function SiteDeviceGrid({ devices, search = "", onSearchChange }: SiteDev
                 <td className="px-4 py-2 text-muted-foreground">{device.lldpHostname || "-"}</td>
                 <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{device.ipAddress || "N/A"}</td>
                 <td className="px-4 py-2 text-muted-foreground">{device.siteName || "-"}</td>
+                <td className="px-4 py-2 text-muted-foreground">{device.lastSeen ? new Date(device.lastSeen).toLocaleString() : '-'}</td>
                 <td className="px-4 py-2">
                   <Badge className={`font-bold text-xs py-1 px-3 ${getStatusStyles(device.status || null)}`}>
                     {(device.status || "unknown").toUpperCase()}

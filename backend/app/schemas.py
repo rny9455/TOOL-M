@@ -15,7 +15,7 @@ class Site(SiteBase):
     created_at: Optional[datetime] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- Device ---
@@ -49,7 +49,7 @@ class Device(DeviceBase):
     lldp_hostname: Optional[str] = None  # LLDP hostname from discovered device
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- Interface ---
@@ -70,7 +70,7 @@ class Interface(InterfaceBase):
     device_id: int
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- Interface Stats ---
@@ -85,7 +85,7 @@ class InterfaceStats(InterfaceStatsBase):
     id: int
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- Alerts ---
@@ -102,7 +102,7 @@ class Alert(AlertBase):
     timestamp: Optional[datetime] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- Discovered Device (LLDP) ---
@@ -117,7 +117,7 @@ class DiscoveredDevice(DiscoveredDeviceBase):
     last_seen: Optional[datetime] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- Topology Links ---
@@ -135,7 +135,7 @@ class TopologyLink(TopologyLinkBase):
     last_seen: Optional[datetime] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- User (Auth) ---
@@ -153,7 +153,7 @@ class User(UserBase):
     created_at: Optional[datetime] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 # -----------------------------
 # --- JWT Token ---

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { useParams } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@/store";
 import { setSearch } from "@/features/devices/devicesSlice";
@@ -7,9 +7,12 @@ import { getSites, getDevices } from "@/lib/api";
 import { Site, Device } from "@/lib/types";
 import { AddDeviceToSiteDialog } from "@/components/sites/AddDeviceToSiteDialog";
 import { SiteDeviceGrid } from "@/components/sites/SiteDeviceGrid";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 
 export default function SiteDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const [, setLocation] = useLocation();
   const dispatch = useDispatch<AppDispatch>();
   const search = useSelector((state: RootState) => state.devices.search);
   
@@ -96,14 +99,19 @@ export default function SiteDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{site.siteName}</h1>
-          <p className="text-muted-foreground">
-            {site.location && `Location: ${site.location}`}
-          </p>
-          {site.description && (
-            <p className="text-muted-foreground">{site.description}</p>
-          )}
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" onClick={() => setLocation('/sites')} aria-label="Back to sites">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">{site.siteName}</h1>
+            <p className="text-muted-foreground">
+              {site.location && `Location: ${site.location}`}
+            </p>
+            {site.description && (
+              <p className="text-muted-foreground">{site.description}</p>
+            )}
+          </div>
         </div>
         {site && (
           <AddDeviceToSiteDialog siteId={site.id} onDevicesAdded={handleDevicesAdded} />

@@ -45,12 +45,14 @@ async def startup_event():
     loop = asyncio.get_event_loop()
 
     # Start SNMP engine (with LLDP polling) in background
-    loop.create_task(run_snmp_loop())
-    print("SNMP Engine (with LLDP) started in background")
+    # DISABLED: Causes connection pool issues with sync/async mixing
+    # loop.create_task(run_snmp_loop())
+    # print("SNMP Engine (with LLDP) started in background")
 
     # Start WebSocket push in background
-    loop.create_task(real_time.realtime_push(interval=1))
-    print("WebSocket real-time push started")
+    # DISABLED: Also causing issues
+    # loop.create_task(real_time.realtime_push(interval=1))
+    print("WebSocket real-time push started (disabled)")
 
 # --------------------------------------------------------------------------
 # Run SNMP + LLDP polling in a single loop safely

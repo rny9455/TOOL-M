@@ -1,5 +1,5 @@
 // client/src/pages/Sites.tsx
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '@/store';
 import { fetchDevices } from '@/features/devices/devicesSlice';
@@ -9,7 +9,8 @@ import { useLocation } from 'wouter';
 import { AddSiteDialog } from '@/components/sites/AddSiteDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trash2, Edit2, MapPin, Calendar } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Trash2, Edit2, MapPin, Calendar, Search } from 'lucide-react';
 import { EditSiteDialog } from '@/components/sites/EditSiteDialog';
 
 export default function Sites() {
@@ -20,6 +21,7 @@ export default function Sites() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingSite, setEditingSite] = useState<Site | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const [, setLocation] = useLocation();
 
@@ -115,6 +117,23 @@ export default function Sites() {
     });
   };
 
+  // Filter sites based on search term
+  const filteredSites = useMemo(() => {
+    if (!searchTerm.trim()) return sites;
+    
+    const term = searchTerm.toLowerCase();
+    return sites.filter((site) => {
+      const name = (site.siteName ?? '').toLowerCase();
+      const location = (site.location ?? '').toLowerCase();
+      const description = (site.description ?? '').toLowerCase();
+      return (
+        name.includes(term) ||
+        location.includes(term) ||
+        description.includes(term)
+      );
+    });
+  }, [sites, searchTerm]);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -128,16 +147,36 @@ export default function Sites() {
       {loading && <div className="text-center py-8 text-gray-500">Loading sites…</div>}
       
       {!loading && error && <div className="text-center py-8 text-red-600">{error}</div>}
+
+      {!loading && !error && (
+        <div className="flex items-center gap-4 mb-6">
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search sites..."
+              className="pl-9"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        </div>
+      )}
       
-      {!loading && !error && sites.length === 0 && (
+      {!loading && !error && filteredSites.length === 0 && sites.length === 0 && (
         <div className="text-center py-8 text-gray-500">
           No sites found. Click "Add Site" to create one.
         </div>
       )}
 
-      {!loading && !error && sites.length > 0 && (
+      {!loading && !error && filteredSites.length === 0 && sites.length > 0 && (
+        <div className="text-center py-8 text-gray-500">
+          No sites match your search.
+        </div>
+      )}
+
+      {!loading && !error && filteredSites.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {sites.map((site) => (
+          {filteredSites.map((site) => (
             <Card
               key={site.id}
               className="hover:shadow-lg transition-shadow flex flex-col"

@@ -89,6 +89,10 @@ export function DeviceGrid({ devices, onDelete }: DeviceGridProps) {
                 <span>{device.deviceType || 'Unknown'}</span>
               </div>
             </div>
+            <div className="mt-3 text-xs text-muted-foreground">
+              <span className="font-medium">Site: </span>
+              <span>{(device as any).siteName || '-'}</span>
+            </div>
             <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
               <Clock className="h-3 w-3" />
               {safeFormatLastSeen(device.lastSeen)}

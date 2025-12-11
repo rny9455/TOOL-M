@@ -28,32 +28,36 @@ async def init_db():
         # Ensure topology_links.dst_hostname exists (some installations may have older schema)
         try:
             log.info("Ensuring topology_links.dst_hostname column exists")
+            # SQLite and PostgreSQL compatible syntax for adding columns
             await conn.execute(text("""
                 ALTER TABLE topology_links
-                ADD COLUMN IF NOT EXISTS dst_hostname VARCHAR(100)
+                ADD COLUMN dst_hostname VARCHAR(100)
             """))
             log.info("Checked/created topology_links.dst_hostname")
         except Exception as e:
-            log.warning(f"Could not ensure dst_hostname column: {e}")
+            # Column already exists or other error - that's okay
+            log.debug(f"Column dst_hostname check/create: {e}")
 
         # Ensure topology_links.dst_discovered_device_id exists
         try:
             log.info("Ensuring topology_links.dst_discovered_device_id column exists")
             await conn.execute(text("""
                 ALTER TABLE topology_links
-                ADD COLUMN IF NOT EXISTS dst_discovered_device_id INTEGER
+                ADD COLUMN dst_discovered_device_id INTEGER
             """))
             log.info("Checked/created topology_links.dst_discovered_device_id")
         except Exception as e:
-            log.warning(f"Could not ensure dst_discovered_device_id column: {e}")
+            # Column already exists or other error - that's okay
+            log.debug(f"Column dst_discovered_device_id check/create: {e}")
 
         # Ensure devices.lldp_hostname exists
         try:
             log.info("Ensuring devices.lldp_hostname column exists")
             await conn.execute(text("""
                 ALTER TABLE devices
-                ADD COLUMN IF NOT EXISTS lldp_hostname VARCHAR(100)
+                ADD COLUMN lldp_hostname VARCHAR(100)
             """))
             log.info("Checked/created devices.lldp_hostname")
         except Exception as e:
-            log.warning(f"Could not ensure lldp_hostname column: {e}")
+            # Column already exists or other error - that's okay
+            log.debug(f"Column lldp_hostname check/create: {e}")

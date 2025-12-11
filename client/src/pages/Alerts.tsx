@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '@/store';
 import { acknowledgeAlert, clearAllAlerts, fetchAlerts } from '@/features/alerts/alertsSlice';
@@ -14,10 +14,34 @@ import { formatDistanceToNow } from "date-fns";
 export default function Alerts() {
   const dispatch = useDispatch<AppDispatch>();
   const { items: alerts, loading } = useSelector((state: RootState) => state.alerts);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [severityFilter, setSeverityFilter] = useState('all');
 
   useEffect(() => {
     dispatch(fetchAlerts());
   }, [dispatch]);
+
+  // Filter alerts based on search and severity
+  const filteredAlerts = useMemo(() => {
+    let filtered = alerts;
+
+    // Filter by severity
+    if (severityFilter !== 'all') {
+      filtered = filtered.filter((alert) => alert.severity === severityFilter);
+    }
+
+    // Filter by search term
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase();
+      filtered = filtered.filter((alert) => {
+        const message = (alert.message ?? '').toLowerCase();
+        const deviceId = String(alert.device_id ?? '');
+        return message.includes(term) || deviceId.includes(term);
+      });
+    }
+
+    return filtered;
+  }, [alerts, searchTerm, severityFilter]);
 
   return (
     <div className="space-y-6">
@@ -41,9 +65,11 @@ export default function Alerts() {
             <Input
               placeholder="Search alerts..."
               className="pl-9"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <Select defaultValue="all">
+          <Select value={severityFilter} onValueChange={setSeverityFilter}>
             <SelectTrigger className="w-[150px]">
               <Filter className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Severity" />
@@ -81,8 +107,14 @@ export default function Alerts() {
                     No active alerts
                   </TableCell>
                 </TableRow>
+              ) : filteredAlerts.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center h-24 text-muted-foreground">
+                    No alerts match your search or filter
+                  </TableCell>
+                </TableRow>
               ) : (
-                alerts.map((alert) => (
+                filteredAlerts.map((alert) => (
                   <TableRow key={alert.id}>
                     <TableCell>
                       {alert.severity === 'critical' && <AlertCircle className="h-5 w-5 text-red-500" />}
